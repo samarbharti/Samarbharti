@@ -1,29 +1,29 @@
 const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
-const header = document.querySelector(".site-header");
 
-menuToggle?.addEventListener("click", () => {
+menuToggle.addEventListener("click", () => {
   const isOpen = mainNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
 });
 
 document.querySelectorAll("#mainNav a").forEach((link) => {
   link.addEventListener("click", () => {
     mainNav.classList.remove("open");
-    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-expanded", "false");
   });
 });
 
-window.addEventListener("scroll", () => {
-  header?.classList.toggle("scrolled", window.scrollY > 14);
-}, { passive: true });
-
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
+document.getElementById("year").textContent = new Date().getFullYear();
 
 const programmeData = {
   bsc: {
-    meta: [["Duration", "4 Years"], ["Medium of Instruction", "English"], ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]],
+    tag: "Degree",
+    title: "B.Sc. Nursing",
+    meta: [
+      ["Duration", "4 Years"],
+      ["Medium of Instruction", "English"],
+      ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]
+    ],
     eligibility: [
       "10+2 passed with Physics, Chemistry, Biology and English",
       "Candidate must appear in the combined entrance exam conducted by the Jharkhand Government for admission",
@@ -32,7 +32,13 @@ const programmeData = {
     ]
   },
   gnm: {
-    meta: [["Duration", "3 Years"], ["Medium of Instruction", "Hindi / English"], ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]],
+    tag: "Diploma",
+    title: "General Nursing & Midwifery (GNM)",
+    meta: [
+      ["Duration", "3 Years"],
+      ["Medium of Instruction", "Hindi / English"],
+      ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]
+    ],
     eligibility: [
       "10+2 passed in any stream with English",
       "Candidate must appear in the combined entrance exam conducted by the Jharkhand Government for admission",
@@ -41,7 +47,13 @@ const programmeData = {
     ]
   },
   anm: {
-    meta: [["Duration", "2 Years"], ["Medium of Instruction", "Hindi / English"], ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]],
+    tag: "Diploma",
+    title: "Auxiliary Nurse Midwifery (ANM)",
+    meta: [
+      ["Duration", "2 Years"],
+      ["Medium of Instruction", "Hindi / English"],
+      ["Affiliation", "JNRC (Jharkhand Nurses Registration Council), Ranchi"]
+    ],
     eligibility: [
       "10+2 passed in any stream",
       "Candidate must appear in the combined entrance exam conducted by the Jharkhand Government for admission",
@@ -52,7 +64,8 @@ const programmeData = {
 };
 
 document.querySelectorAll(".programme-open").forEach((button) => {
-  const programme = programmeData[button.dataset.programme];
+  const programmeKey = button.dataset.programme;
+  const programme = programmeData[programmeKey];
   const card = button.closest(".programme-card");
   if (!programme || !card) return;
 
@@ -62,59 +75,80 @@ document.querySelectorAll(".programme-open").forEach((button) => {
   details.innerHTML = `
     <div class="programme-dropdown-inner">
       <div class="dropdown-meta">
-        ${programme.meta.map(([label, value]) => `<div class="dropdown-meta-item"><span>${label}</span><strong>${value}</strong></div>`).join("")}
+        ${programme.meta.map(([label, value]) => `
+          <div class="dropdown-meta-item">
+            <span>${label}</span>
+            <strong>${value}</strong>
+          </div>`).join("")}
       </div>
       <div class="dropdown-eligibility">
         <h4>Eligibility Criteria</h4>
-        <ul class="programme-list">${programme.eligibility.map((item) => `<li>${item}</li>`).join("")}</ul>
+        <ul class="programme-list">
+          ${programme.eligibility.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
       </div>
-      <div class="dropdown-guidance">Please speak with the Admissions Team before applying to confirm the latest eligibility criteria, affiliation details and admission process.</div>
+      <div class="source-note dropdown-guidance">
+        Please speak with the Admissions Team before applying to confirm the latest eligibility criteria, affiliation details and admission process.
+      </div>
       <a href="#contact" class="text-link dropdown-contact">Contact Admissions →</a>
+      ${programmeKey === "bsc" ? `<div style="margin-top: 12px;"><a href="bsc-nursing-syllabus.pdf" class="text-link" target="_blank" rel="noopener noreferrer">View Syllabus (PDF) ↗</a></div>` : ""}
     </div>`;
 
   button.insertAdjacentElement("afterend", details);
   button.setAttribute("aria-expanded", "false");
 
   button.addEventListener("click", () => {
-    const opening = !card.classList.contains("programme-expanded");
+    const isOpen = card.classList.contains("programme-expanded");
 
     document.querySelectorAll(".programme-card.programme-expanded").forEach((openCard) => {
       if (openCard !== card) {
         openCard.classList.remove("programme-expanded");
-        openCard.querySelector(".programme-open")?.setAttribute("aria-expanded", "false");
-        openCard.querySelector(".programme-dropdown")?.setAttribute("aria-hidden", "true");
+        const openButton = openCard.querySelector(".programme-open");
+        const openDetails = openCard.querySelector(".programme-dropdown");
+        if (openButton) openButton.setAttribute("aria-expanded", "false");
+        if (openDetails) openDetails.setAttribute("aria-hidden", "true");
       }
     });
 
-    card.classList.toggle("programme-expanded", opening);
-    button.setAttribute("aria-expanded", String(opening));
-    details.setAttribute("aria-hidden", String(!opening));
+    card.classList.toggle("programme-expanded", !isOpen);
+    button.setAttribute("aria-expanded", !isOpen ? "true" : "false");
+    details.setAttribute("aria-hidden", !isOpen ? "false" : "true");
   });
 });
 
+/* Scroll reveal styling helpers. These only add animation classes;
+   page content and structure remain unchanged. */
+document.querySelectorAll(".about-copy, .clinical-image, .accommodation-copy").forEach((item) => {
+  item.classList.add("reveal-from-left");
+});
+
+document.querySelectorAll(".management-card, .clinical-copy, .accommodation-image").forEach((item) => {
+  item.classList.add("reveal-from-right");
+});
+
+document.querySelectorAll(".programme-card, .quick-card, .vmv-card, .feature-card").forEach((item) => {
+  item.classList.add("reveal-soft-scale");
+});
+
 const revealItems = document.querySelectorAll(".reveal");
+
 if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -45px 0px" });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.14,
+      rootMargin: "0px 0px -55px 0px"
+    }
+  );
+
   revealItems.forEach((item) => observer.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add("visible"));
-}
-
-const sections = [...document.querySelectorAll("main section[id]")];
-const navLinks = [...document.querySelectorAll(".main-nav a[href^='#']")];
-if ("IntersectionObserver" in window) {
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
-    });
-  }, { rootMargin: "-38% 0px -52% 0px", threshold: 0 });
-  sections.forEach((section) => sectionObserver.observe(section));
 }
